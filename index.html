@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Esporte — Um dos 8 Remédios Naturais</title>
+<style>
+  :root {
+    --bg: #0a0f0d;
+    --bg-soft: #101814;
+    --card: #15211c;
+    --card-hover: #1b2b24;
+    --accent: #22c55e;
+    --accent-2: #84cc16;
+    --accent-grad: linear-gradient(135deg, #22c55e, #10b981);
+    --text: #e8f5ee;
+    --muted: #93b4a5;
+    --border: rgba(34, 197, 94, 0.15);
+    --radius: 18px;
+    --shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    overflow: hidden;
+  }
+
+  /* SLIDE SYSTEM */
+  .deck { position: fixed; inset: 0; }
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 80px 8vw 100px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(40px) scale(0.99);
+    transition: opacity 0.5s ease, transform 0.5s ease, visibility 0.5s;
+    overflow: hidden;
+  }
+  .slide.active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(0) scale(1);
+  }
+  .slide.prev { transform: translateX(-40px) scale(0.99); }
+
+  /* TOP NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 6vw;
+    background: rgba(10, 15, 13, 0.7);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  nav .logo {
+    font-weight: 800;
+    font-size: 1.05rem;
+    letter-spacing: 1px;
+    background: var(--accent-grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  nav .counter { color: var(--muted); font-size: 0.9rem; }
+
+  /* HERO SLIDE */
+  .slide.hero {
+    background:
+      linear-gradient(rgba(6, 10, 8, 0.7), rgba(6, 10, 8, 0.9)),
+      url("https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=1920&q=80") center/cover;
+  }
+  .badge {
+    display: inline-block;
+    padding: 8px 18px;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    border-radius: 999px;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 22px;
+    background: rgba(34, 197, 94, 0.1);
+  }
+  .hero h1 {
+    font-size: clamp(2.2rem, 5.5vw, 4rem);
+    line-height: 1.1;
+    margin-bottom: 18px;
+  }
+  .hero h1 span {
+    background: var(--accent-grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero p {
+    font-size: clamp(1rem, 1.8vw, 1.2rem);
+    color: var(--muted);
+    max-width: 720px;
+    margin-bottom: 28px;
+  }
+  .credit {
+    margin-top: 34px;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  .credit strong { color: var(--accent); }
+
+  /* CONTENT SLIDES */
+  .slide .wrap { max-width: 1100px; width: 100%; }
+  .slide .num {
+    font-size: 0.8rem;
+    color: var(--accent);
+    letter-spacing: 3px;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .slide h2 {
+    font-size: clamp(1.6rem, 3.6vw, 2.6rem);
+    margin-bottom: 10px;
+  }
+  .slide h2 span { color: var(--accent); }
+  .slide .sub { color: var(--muted); max-width: 720px; margin: 0 auto 30px; }
+
+  .content-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    align-items: center;
+    text-align: left;
+  }
+  .content-grid img {
+    width: 100%;
+    height: 340px;
+    object-fit: cover;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .content-grid p { color: var(--muted); font-size: 1.05rem; }
+  .content-grid p + p { margin-top: 14px; }
+
+  /* CARDS SLIDE (modalidades) */
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    text-align: left;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s, background 0.3s;
+  }
+  .card:hover { transform: translateY(-6px); background: var(--card-hover); box-shadow: var(--shadow); }
+  .card img {
+    width: 100%;
+    height: 130px;
+    object-fit: cover;
+    display: block;
+  }
+  .card .body { padding: 16px; }
+  .card h3 { font-size: 1.05rem; margin-bottom: 4px; }
+  .card p { color: var(--muted); font-size: 0.85rem; }
+
+  /* QUIZ SLIDES */
+  .quiz {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    text-align: left;
+    max-width: 780px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  .quiz h3 { margin-bottom: 18px; font-size: 1.15rem; }
+  .quiz h3 .q-num { color: var(--accent); margin-right: 8px; }
+  .options { display: flex; flex-direction: column; gap: 12px; }
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 13px 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+    background: var(--bg-soft);
+  }
+  .option:hover { border-color: var(--accent); }
+  .option .letter {
+    width: 32px; height: 32px;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    background: var(--card-hover);
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .option.selected { border-color: var(--accent); background: rgba(34, 197, 94, 0.12); }
+  .option.correct { border-color: var(--accent); background: rgba(34, 197, 94, 0.2); }
+  .option.wrong { border-color: #ef4444; background: rgba(239, 68, 68, 0.12); }
+
+  /* QUIZ ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .slide.active .options .option { animation: fadeUp 0.5s ease both; }
+  .slide.active .options .option:nth-child(1) { animation-delay: 0.1s; }
+  .slide.active .options .option:nth-child(2) { animation-delay: 0.2s; }
+  .slide.active .options .option:nth-child(3) { animation-delay: 0.3s; }
+  .slide.active .options .option:nth-child(4) { animation-delay: 0.4s; }
+  .slide.active .quiz h3 { animation: fadeUp 0.5s ease 0.05s both; }
+
+  @keyframes pulseCorrect {
+    0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.45); }
+    50% { transform: scale(1.04); box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
+    100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+  }
+  @keyframes shakeX {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-9px); }
+    40%, 80% { transform: translateX(9px); }
+  }
+  @keyframes popIn {
+    0% { opacity: 0; transform: translateY(10px) scale(0.9); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .quiz.locked .option.correct { animation: pulseCorrect 0.7s ease; border-color: var(--accent); opacity: 1; }
+  .quiz.locked .option.wrong { animation: shakeX 0.55s ease; border-color: #ef4444; opacity: 1; }
+  .quiz.locked .option.selected { opacity: 1; }
+  .quiz.locked .option { cursor: default; }
+  .quiz.locked .option:hover { border-color: var(--border); }
+
+  .quiz-feedback {
+    display: none;
+    margin-top: 16px;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    animation: popIn 0.4s ease;
+  }
+  .quiz-feedback.good { display: block; color: var(--accent); background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.4); }
+  .quiz-feedback.bad { display: block; color: #f87171; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.4); }
+
+  /* LOCK + TOAST */
+  @keyframes pulseArrow {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.18); border-color: var(--accent); box-shadow: 0 0 20px rgba(34, 197, 94, 0.5); }
+  }
+  .nav-arrow.next-pulse { animation: pulseArrow 1.2s infinite; border-color: var(--accent); }
+  .nav-arrow.lock-shake { animation: shakeX 0.4s ease; }
+  .toast {
+    position: fixed;
+    bottom: 92px; left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--card-hover);
+    border: 1px solid var(--accent);
+    color: var(--text);
+    padding: 12px 22px;
+    border-radius: 12px;
+    z-index: 300;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s, transform 0.3s;
+    box-shadow: var(--shadow);
+    font-size: 0.95rem;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* RESULT SLIDE */
+  .result .score {
+    font-size: clamp(3rem, 8vw, 5rem);
+    font-weight: 800;
+    background: var(--accent-grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .result p.msg { color: var(--muted); font-size: 1.2rem; margin: 12px 0 26px; }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-block;
+    padding: 12px 28px;
+    border: none;
+    border-radius: 999px;
+    background: var(--accent-grad);
+    color: #06130c;
+    font-weight: 700;
+    text-decoration: none;
+    font-size: 0.95rem;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 8px 30px rgba(34, 197, 94, 0.35);
+  }
+  .btn:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(34, 197, 94, 0.5); }
+  .btn.ghost {
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    box-shadow: none;
+    margin-left: 12px;
+  }
+  .btn.ghost:hover { background: rgba(34, 197, 94, 0.08); }
+  .btn.small { padding: 8px 18px; font-size: 0.85rem; }
+
+  /* NAV CONTROLS */
+  .controls {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 6vw;
+    background: rgba(10, 15, 13, 0.7);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+  }
+  .nav-arrow {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--accent);
+    font-size: 1.3rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .nav-arrow:hover { background: var(--card-hover); transform: scale(1.08); }
+  .dots { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(147, 180, 165, 0.35);
+    cursor: pointer;
+    transition: background 0.3s, transform 0.3s;
+  }
+  .dot.active { background: var(--accent); transform: scale(1.3); }
+
+  @media (max-width: 768px) {
+    .content-grid { grid-template-columns: 1fr; }
+    .content-grid img { height: 200px; }
+    .cards { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .cards .card:nth-child(n+5) { display: none; }
+    .slide { padding: 80px 5vw 100px; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">ESPORTE &middot; SAÚDE</div>
+  <div class="counter"><span id="current">1</span> / <span id="total">0</span></div>
+</nav>
+
+<main class="deck" id="deck">
+
+  <!-- SLIDE 1: TITLE -->
+  <section class="slide hero active" data-title="Início">
+    <span class="badge">Saúde Natural &middot; 1 de 8 Remédios</span>
+    <h1>O <span>Esporte</span> como<br />Remédio para a Vida</h1>
+    <p>Movimento que fortalece o corpo, acalma a mente e aproxima as pessoas. Descubra os benefícios do esporte para a sua qualidade de vida.</p>
+    <div>
+      <button class="btn" onclick="go(1)">Explorar benefícios</button>
+      <button class="btn ghost" onclick="go(10)">Ir para o quiz</button>
+    </div>
+    <p class="credit">Feito por <strong>Arthur Storck</strong> &amp; <strong>Mateus Jack</strong> &middot; 9&ordm; Ano</p>
+  </section>
+
+  <!-- SLIDE 2 -->
+  <section class="slide" data-title="1. A importância do esporte">
+    <div class="wrap">
+      <div class="num">Capítulo 1</div>
+      <h2>A importância do <span>esporte</span> para o corpo</h2>
+      <p class="sub">Cuidar da saúde mantendo o corpo ativo.</p>
+      <div class="content-grid">
+        <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=900&q=80" alt="Treino de força" loading="lazy" />
+        <div>
+          <p>A prática de esportes é uma forma importante de cuidar da saúde e manter o corpo ativo. Durante os exercícios, os músculos são fortalecidos, o coração melhora seu funcionamento e o organismo aumenta sua resistência.</p>
+          <p>Além disso, o esporte ajuda no desenvolvimento da coordenação motora, equilíbrio e agilidade, deixando o corpo mais preparado para as atividades do cotidiano.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3 -->
+  <section class="slide" data-title="2. Benefícios para a saúde">
+    <div class="wrap">
+      <div class="num">Capítulo 2</div>
+      <h2>Benefícios do esporte para a <span>saúde</span></h2>
+      <p class="sub">Fortalece os ossos, melhora a circulação e aumenta a disposição.</p>
+      <div class="content-grid">
+        <div>
+          <p>A atividade física traz diversos benefícios para o organismo, como fortalecimento dos ossos, melhora da circulação sanguínea e aumento da disposição.</p>
+          <p>A prática frequente de esportes também ajuda a combater o sedentarismo, pois mantém o corpo em movimento e contribui para uma melhor qualidade de vida.</p>
+        </div>
+        <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=900&q=80" alt="Atividade física e saúde" loading="lazy" />
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 4 -->
+  <section class="slide" data-title="3. Saúde mental">
+    <div class="wrap">
+      <div class="num">Capítulo 3</div>
+      <h2>Esporte e <span>saúde mental</span></h2>
+      <p class="sub">O esporte também beneficia a mente.</p>
+      <div class="content-grid">
+        <img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=900&q=80" alt="Esporte e saúde mental" loading="lazy" />
+        <div>
+          <p>O esporte não beneficia apenas o corpo, mas também a mente. A prática de atividades físicas pode ajudar a diminuir o estresse, melhorar o humor e aumentar a sensação de bem-estar.</p>
+          <p>Além disso, os esportes desenvolvem habilidades como concentração, paciência, disciplina e capacidade de superar desafios.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 5 -->
+  <section class="slide" data-title="4. Convivência social">
+    <div class="wrap">
+      <div class="num">Capítulo 4</div>
+      <h2>Esporte e <span>convivência social</span></h2>
+      <p class="sub">Trabalho em equipe e cooperação.</p>
+      <div class="content-grid">
+        <div>
+          <p>Muitos esportes são praticados em grupo, ensinando a importância do trabalho em equipe e da cooperação.</p>
+          <p>Modalidades como futebol, vôlei e basquete ajudam as pessoas a desenvolverem respeito, comunicação e responsabilidade, habilidades importantes para a convivência em sociedade.</p>
+        </div>
+        <img src="https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=900&q=80" alt="Esportes coletivos" loading="lazy" />
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 6 -->
+  <section class="slide" data-title="5. Disciplina">
+    <div class="wrap">
+      <div class="num">Capítulo 5</div>
+      <h2>A <span>disciplina</span> necessária nos esportes</h2>
+      <p class="sub">Dedicação, rotina e organização.</p>
+      <div class="content-grid">
+        <img src="https://images.unsplash.com/photo-1434596922112-19c563067271?auto=format&fit=crop&w=900&q=80" alt="Disciplina no esporte" loading="lazy" />
+        <div>
+          <p>Para alcançar bons resultados nos esportes é necessário ter dedicação e disciplina. Os atletas precisam seguir uma rotina de treinos, cuidar da alimentação e respeitar os períodos de descanso.</p>
+          <p>A disciplina aprendida no esporte também pode ser aplicada nos estudos e na vida profissional, ajudando na organização e no alcance de objetivos.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 7 -->
+  <section class="slide" data-title="6. Cuidados">
+    <div class="wrap">
+      <div class="num">Capítulo 6</div>
+      <h2>Cuidados antes e depois da <span>atividade física</span></h2>
+      <p class="sub">Preparar o corpo e respeitar a recuperação.</p>
+      <div class="content-grid">
+        <div>
+          <p>Antes de praticar esportes, é importante preparar o corpo através do aquecimento, pois isso melhora o desempenho e reduz as chances de lesões.</p>
+          <p>Após os exercícios, o corpo precisa de descanso, hidratação e alimentação adequada para recuperar a energia utilizada durante a atividade.</p>
+        </div>
+        <img src="https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?auto=format&fit=crop&w=900&q=80" alt="Aquecimento antes do treino" loading="lazy" />
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 8 -->
+  <section class="slide" data-title="7. Tipos de esportes">
+    <div class="wrap">
+      <div class="num">Capítulo 7</div>
+      <h2>Diferentes <span>tipos</span> de esportes</h2>
+      <p class="sub">Cada modalidade desenvolve habilidades diferentes.</p>
+      <div class="content-grid">
+        <img src="https://images.unsplash.com/photo-1552674605-db6ffd4facb5?auto=format&fit=crop&w=900&q=80" alt="Corrida ao ar livre" loading="lazy" />
+        <div>
+          <p>A corrida melhora a resistência, a natação trabalha vários músculos e os esportes coletivos estimulam o trabalho em equipe.</p>
+          <p>Independentemente da modalidade escolhida, todos os esportes podem contribuir para uma vida mais saudável e equilibrada.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 9 -->
+  <section class="slide" data-title="8. Hábito saudável">
+    <div class="wrap">
+      <div class="num">Capítulo 8</div>
+      <h2>O esporte como <span>hábito saudável</span></h2>
+      <p class="sub">Um hábito para a vida inteira.</p>
+      <div class="content-grid">
+        <div>
+          <p>O esporte deve ser visto como um hábito que pode acompanhar a pessoa durante toda a vida. Ele representa uma forma de cuidar do corpo, melhorar a saúde mental e desenvolver características importantes.</p>
+          <p>Quando praticado com responsabilidade e frequência, o esporte se torna uma ferramenta essencial para melhorar a qualidade de vida.</p>
+        </div>
+        <img src="https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=900&q=80" alt="Esporte como hábito saudável" loading="lazy" />
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 10: MODALIDADES -->
+  <section class="slide" data-title="Modalidades">
+    <div class="wrap">
+      <div class="num">Destaque</div>
+      <h2>Modalidades que <span>movem</span></h2>
+      <p class="sub">Corrida, natação e esportes coletivos: cada um desenvolve habilidades diferentes.</p>
+      <div class="cards">
+        <div class="card">
+          <img src="https://images.unsplash.com/photo-1571008887538-b36bb32f4571?auto=format&fit=crop&w=900&q=80" alt="Futebol" loading="lazy" />
+          <div class="body"><h3>Futebol</h3><p>Trabalho em equipe, agilidade e resistência.</p></div>
+        </div>
+        <div class="card">
+          <img src="https://images.unsplash.com/photo-1612872087720-bb876e2e67d1?auto=format&fit=crop&w=900&q=80" alt="Basquete" loading="lazy" />
+          <div class="body"><h3>Basquete</h3><p>Coordenação, comunicação e cooperação.</p></div>
+        </div>
+        <div class="card">
+          <img src="https://images.unsplash.com/photo-1547347298-4074fc3086f0?auto=format&fit=crop&w=900&q=80" alt="Vôlei" loading="lazy" />
+          <div class="body"><h3>Vôlei</h3><p>Respeito, concentração e espírito coletivo.</p></div>
+        </div>
+        <div class="card">
+          <img src="https://images.unsplash.com/photo-1571902943202-507ec2618e8f?auto=format&fit=crop&w=900&q=80" alt="Natação" loading="lazy" />
+          <div class="body"><h3>Natação</h3><p>Trabalha vários músculos com baixo impacto.</p></div>
+        </div>
+        <div class="card">
+          <img src="https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?auto=format&fit=crop&w=900&q=80" alt="Corrida" loading="lazy" />
+          <div class="body"><h3>Corrida</h3><p>Resistência e disciplina em cada passada.</p></div>
+        </div>
+        <div class="card">
+          <img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=900&q=80" alt="Musculação" loading="lazy" />
+          <div class="body"><h3>Musculação</h3><p>Fortalecimento muscular e melhor postura.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 11-15: QUIZ -->
+  <section class="slide" data-title="Quiz 1">
+    <div class="wrap">
+      <div class="num">Quiz</div>
+      <h2>Teste seus <span>conhecimentos</span></h2>
+      <div class="quiz" data-answer="B">
+        <h3><span class="q-num">1.</span>Qual é um dos principais benefícios da prática de esportes para o corpo?</h3>
+        <div class="options">
+          <div class="option" data-value="A"><span class="letter">A</span>Diminuir a capacidade física</div>
+          <div class="option" data-value="B"><span class="letter">B</span>Fortalecer músculos e melhorar a resistência</div>
+          <div class="option" data-value="C"><span class="letter">C</span>Aumentar o sedentarismo</div>
+          <div class="option" data-value="D"><span class="letter">D</span>Substituir uma alimentação saudável</div>
+        </div>
+        <p class="quiz-feedback"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-title="Quiz 2">
+    <div class="wrap">
+      <div class="num">Quiz</div>
+      <h2>Teste seus <span>conhecimentos</span></h2>
+      <div class="quiz" data-answer="C">
+        <h3><span class="q-num">2.</span>Além dos benefícios físicos, o esporte também ajuda na saúde mental porque:</h3>
+        <div class="options">
+          <div class="option" data-value="A"><span class="letter">A</span>Aumenta o estresse e a ansiedade</div>
+          <div class="option" data-value="B"><span class="letter">B</span>Diminui a concentração das pessoas</div>
+          <div class="option" data-value="C"><span class="letter">C</span>Ajuda a melhorar o humor e reduzir o estresse</div>
+          <div class="option" data-value="D"><span class="letter">D</span>Impede a convivência com outras pessoas</div>
+        </div>
+        <p class="quiz-feedback"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-title="Quiz 3">
+    <div class="wrap">
+      <div class="num">Quiz</div>
+      <h2>Teste seus <span>conhecimentos</span></h2>
+      <div class="quiz" data-answer="C">
+        <h3><span class="q-num">3.</span>Quais valores podem ser desenvolvidos através da prática esportiva?</h3>
+        <div class="options">
+          <div class="option" data-value="A"><span class="letter">A</span>Desrespeito e falta de responsabilidade</div>
+          <div class="option" data-value="B"><span class="letter">B</span>Preguiça e falta de organização</div>
+          <div class="option" data-value="C"><span class="letter">C</span>Respeito, cooperação e disciplina</div>
+          <div class="option" data-value="D"><span class="letter">D</span>Competição sem regras</div>
+        </div>
+        <p class="quiz-feedback"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-title="Quiz 4">
+    <div class="wrap">
+      <div class="num">Quiz</div>
+      <h2>Teste seus <span>conhecimentos</span></h2>
+      <div class="quiz" data-answer="B">
+        <h3><span class="q-num">4.</span>Por que o aquecimento é importante antes de praticar esportes?</h3>
+        <div class="options">
+          <div class="option" data-value="A"><span class="letter">A</span>Porque deixa o corpo parado antes do exercício</div>
+          <div class="option" data-value="B"><span class="letter">B</span>Porque prepara o corpo e ajuda a evitar lesões</div>
+          <div class="option" data-value="C"><span class="letter">C</span>Porque substitui o treino esportivo</div>
+          <div class="option" data-value="D"><span class="letter">D</span>Porque diminui o desempenho do atleta</div>
+        </div>
+        <p class="quiz-feedback"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-title="Quiz 5">
+    <div class="wrap">
+      <div class="num">Quiz</div>
+      <h2>Teste seus <span>conhecimentos</span></h2>
+      <div class="quiz" data-answer="A">
+        <h3><span class="q-num">5.</span>Como a disciplina aprendida nos esportes pode ajudar na vida?</h3>
+        <div class="options">
+          <div class="option" data-value="A"><span class="letter">A</span>Ajuda a criar organização e persistência para alcançar objetivos</div>
+          <div class="option" data-value="B"><span class="letter">B</span>Faz a pessoa abandonar suas responsabilidades</div>
+          <div class="option" data-value="C"><span class="letter">C</span>Impede o desenvolvimento de novas habilidades</div>
+          <div class="option" data-value="D"><span class="letter">D</span>Faz com que o esforço deixe de ser necessário</div>
+        </div>
+        <p class="quiz-feedback"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 16: RESULT -->
+  <section class="slide result" data-title="Resultado">
+    <div class="badge">Resultado</div>
+    <div class="score" id="score">0 / 5</div>
+    <p class="msg" id="score-msg">Responda às 5 perguntas para ver seu resultado.</p>
+    <div>
+      <button class="btn" onclick="resetQuiz()">Refazer o quiz</button>
+      <button class="btn ghost" onclick="go(0)">Voltar ao início</button>
+    </div>
+    <p class="credit">Feito por <strong>Arthur Storck</strong> &amp; <strong>Mateus Jack</strong> &middot; 9&ordm; Ano</p>
+  </section>
+
+</main>
+
+<div class="controls">
+  <button class="nav-arrow" id="prevBtn" onclick="move(-1)" aria-label="Anterior">&#8592;</button>
+  <div class="dots" id="dots"></div>
+  <button class="nav-arrow" id="nextBtn" onclick="move(1)" aria-label="Próximo">&#8594;</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll(".slide"));
+  let current = 0;
+
+  const dotsWrap = document.getElementById("dots");
+  slides.forEach((s, i) => {
+    const d = document.createElement("button");
+    d.className = "dot";
+    d.title = s.dataset.title || (i + 1);
+    d.onclick = () => go(i);
+    dotsWrap.appendChild(d);
+  });
+  const dots = Array.from(dotsWrap.children);
+  document.getElementById("total").textContent = slides.length;
+
+  const QUIZ_START = 10, QUIZ_END = 14;
+  const nextBtn = document.getElementById("nextBtn");
+  const toast = document.getElementById("toast");
+  let toastTimer;
+
+  function isQuizSlide(i) { return i >= QUIZ_START && i <= QUIZ_END; }
+  function quizAnswered(i) {
+    return slides[i].querySelector(".quiz").classList.contains("locked");
+  }
+
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+  }
+
+  function updateNextPulse() {
+    if (isQuizSlide(current) && !quizAnswered(current)) nextBtn.classList.add("next-pulse");
+    else nextBtn.classList.remove("next-pulse");
+  }
+
+  function go(i) {
+    if (i < 0 || i >= slides.length) return;
+    if (i > current && isQuizSlide(current) && !quizAnswered(current)) {
+      nextBtn.classList.remove("lock-shake");
+      void nextBtn.offsetWidth;
+      nextBtn.classList.add("lock-shake");
+      showToast("Responda a pergunta para continuar");
+      return;
+    }
+    slides[current].classList.remove("active");
+    slides[current].classList.add("prev");
+    current = i;
+    slides.forEach((s, idx) => {
+      if (idx !== current) s.classList.remove("active");
+      else s.classList.add("active");
+    });
+    dots.forEach((d, idx) => d.classList.toggle("active", idx === current));
+    document.getElementById("current").textContent = current + 1;
+    updateNextPulse();
+  }
+
+  function move(d) { go(current + d); }
+
+  document.addEventListener("keydown", (e) => {
+    if (["ArrowRight", "ArrowDown", "PageDown", " "].includes(e.key)) { e.preventDefault(); move(1); }
+    else if (["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key)) { e.preventDefault(); move(-1); }
+    else if (e.key === "Home") go(0);
+    else if (e.key === "End") go(slides.length - 1);
+  });
+
+  let touchX = 0;
+  document.addEventListener("touchstart", (e) => { touchX = e.touches[0].clientX; });
+  document.addEventListener("touchend", (e) => {
+    const dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 50) move(dx < 0 ? 1 : -1);
+  });
+
+  // QUIZ
+  const results = {};
+  let answered = 0;
+
+  document.querySelectorAll(".quiz").forEach(quiz => {
+    const correct = quiz.dataset.answer;
+    quiz.querySelectorAll(".option").forEach(opt => {
+      opt.addEventListener("click", () => {
+        if (quiz.classList.contains("locked")) return;
+        const value = opt.dataset.value;
+        quiz.querySelectorAll(".option").forEach(o => {
+          o.classList.remove("selected", "correct", "wrong");
+          o.style.pointerEvents = "none";
+        });
+        quiz.classList.add("locked");
+        opt.classList.add("selected");
+        const feedback = quiz.querySelector(".quiz-feedback");
+        if (value === correct) {
+          opt.classList.add("correct");
+          feedback.textContent = "✓ Correto! Clique em → para continuar.";
+          feedback.className = "quiz-feedback good";
+          results[quiz.querySelector(".q-num").textContent.trim()] = true;
+        } else {
+          opt.classList.add("wrong");
+          quiz.querySelector('.option[data-value="' + correct + '"]').classList.add("correct");
+          feedback.textContent = "✗ Incorreto. A resposta certa é destacada. Clique em → para continuar.";
+          feedback.className = "quiz-feedback bad";
+          results[quiz.querySelector(".q-num").textContent.trim()] = false;
+        }
+        answered++;
+        updateResult();
+        updateNextPulse();
+        if (answered < 5) showToast("Resposta registrada! Continue.");
+      });
+    });
+  });
+
+  function updateResult() {
+    const correctCount = Object.values(results).filter(Boolean).length;
+    document.getElementById("score").textContent = correctCount + " / 5";
+    const msg = answered < 5
+      ? (answered + " de 5 respondidas — " + correctCount + " corretas até agora.")
+      : correctCount === 5 ? "Excelente! Você domina os benefícios do esporte!"
+        : correctCount >= 3 ? "Muito bem! Bom entendimento sobre o tema."
+        : "Continue estudando e pratique esportes!";
+    document.getElementById("score-msg").textContent = msg;
+  }
+
+  function resetQuiz() { location.reload(); }
+
+  updateNextPulse();
+</script>
+
+</body>
+</html>
